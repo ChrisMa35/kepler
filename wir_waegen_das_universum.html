@@ -232,7 +232,7 @@ const sup = n => String(n).split("").map(c => "⁰¹²³⁴⁵⁶⁷⁸⁹"["012
 
 function parseNum(s){
   if (!s) return NaN;
-  let t = s.trim().replace(/\s+/g, "").replace(/,/g, ".").replace(/[×x·*]10\^?/i, "e").replace(/⁻/g, "-");
+  let t = s.trim().replace(/\s+/g, "").replace(/,/g, ".").replace(/[×xX·⋅∙•*]10(\^|\*\*)?/, "e").replace(/[⁻−–]/g, "-").replace(/⁺/g, "+");
   t = t.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => "0123456789"["⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)]);
   const v = Number(t);
   return isFinite(v) ? v : NaN;
