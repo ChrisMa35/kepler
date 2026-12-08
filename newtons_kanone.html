@@ -30,6 +30,7 @@
   button.lv{border:0;cursor:pointer;font-size:12px;padding:6px 9px;border-radius:12px}
   button.lv:hover:not(.on){background:#cfdcea;color:var(--accent)}
   button.lv.on,button.lv.on:hover:not(:disabled){background:var(--accent);color:#fff}
+  button.lv:disabled{opacity:.45;cursor:not-allowed;background:transparent}
   main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;padding:16px max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px));max-width:1320px;margin:0 auto}
   @media (max-width:880px){main{grid-template-columns:1fr}}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
@@ -500,12 +501,22 @@ const $ = id => document.getElementById(id);
 const vRange = $("vRange"), vNum = $("vNum");
 function level(){ return LEVELS[state.li]; }
 
+/* Lehrperson (…?lehrer): freie Navigation. Lernende: nur abgeschlossene Level und das nächste. */
+const TEACHER = new URLSearchParams(location.search).has("lehrer");
+const played = i => !!(state.records[i] && !state.records[i].auto);
+function reachable(i){
+  if (TEACHER) return true;
+  for (let k = 0; k < i; k++) if (!played(k)) return false;
+  return true;
+}
+const allPlayed = () => LEVELS.every((L, i) => played(i));
 function buildLevelDots(){
   const box = $("levelDots");
   box.innerHTML = LEVELS.map((L, i) => {
-    const cls = !state.finished && i === state.li ? "on" : state.records[i] && !state.records[i].auto ? "done" : "";
-    return `<button class="lv ${cls}" data-go="${i}" title="Zu Level ${L.id}">Level ${L.id}</button>`;
-  }).join("") + `<button class="lv ${state.finished ? "on" : ""}" data-go="sum" title="Zur Auswertung">Auswertung</button>`;
+    const cls = !state.finished && i === state.li ? "on" : played(i) ? "done" : "";
+    const ok = reachable(i);
+    return `<button class="lv ${cls}" data-go="${i}" ${ok ? "" : "disabled"} title="${ok ? "Zu Level " + L.id : "Zuerst Level " + i + " abschliessen"}">Level ${L.id}</button>`;
+  }).join("") + `<button class="lv ${state.finished ? "on" : ""}" data-go="sum" ${TEACHER || allPlayed() ? "" : "disabled"} title="${TEACHER || allPlayed() ? "Zur Auswertung" : "Zuerst alle Level spielen"}">Auswertung</button>`;
   box.querySelectorAll("button[data-go]").forEach(b => b.onclick = () =>
     b.dataset.go === "sum" ? goSummary() : goLevel(+b.dataset.go));
 }
@@ -517,6 +528,7 @@ function stopRunning(){
   if (!$("reflect").hidden && !state.finished) state.answers[state.li] = $("answer").value.trim();
 }
 function goLevel(i){
+  if (!reachable(i)) return;
   stopRunning();
   if (state.finished){
     state.finished = false;
@@ -528,6 +540,7 @@ function goLevel(i){
   window.scrollTo(0, 0);
 }
 function goSummary(){
+  if (!TEACHER && !allPlayed()) return;
   stopRunning();
   /* Nicht gespielte Levels: richtige Geschwindigkeit als Bahn zeigen */
   const missing = [];
@@ -754,6 +767,7 @@ function endLevel(){
     (Ergebnis ${stars * PTS.star}, schneller Treffer ${hitIdx >= 0 ? PTS.eff[hitIdx] : 0},
     Vorhersagen ${predPoints(st)}, Tipps −${PTS.tip[st.tips]})</div>`;
   state.records[state.li] = { v: rec.v, out: rec.out, pts: rec.pts };
+  buildLevelDots();
   $("result").innerHTML = html;
   $("question").textContent = L.question;
   $("play").hidden = true; $("reflect").hidden = false;
