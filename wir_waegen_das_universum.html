@@ -86,6 +86,7 @@
       <select id="obj"></select>
       <dl class="given" id="given"></dl>
       <p class="hint" style="margin:8px 0 0">1 AE = 1.496 · 10¹¹ m · 1 a = 3.156 · 10⁷ s · 1 d = 86 400 s · G = 6.674 · 10⁻¹¹ N m²/kg²</p>
+      <p class="hint" style="margin:4px 0 0">Bahndaten der S-Sterne: Zakharov et al. (2018), Tab. 1, mit R₀ = 8.32 kpc.</p>
     </div>
 
     <div class="card">
@@ -172,10 +173,10 @@ const OBJ = [
   ["Sonne","Saturn",9.537,"AE",29.46,"a",0.0565],["Sonne","Uranus",19.19,"AE",84.01,"a",0.0457],
   ["Sonne","Neptun",30.07,"AE",164.8,"a",0.0113],["Sonne","Pluto",39.48,"AE",248.0,"a",0.2488],
   ["Sonne","Halleyscher Komet",17.83,"AE",75.3,"a",0.967],
-  ["Sgr A* (Schwarzes Loch)","Stern S55",884,"AE",12.80,"a",0.721],["Sgr A* (Schwarzes Loch)","Stern S2",1029,"AE",16.00,"a",0.884],
-  ["Sgr A* (Schwarzes Loch)","Stern S38",1161,"AE",19.2,"a",0.820],["Sgr A* (Schwarzes Loch)","Stern S13",2165,"AE",49.0,"a",0.425],
-  ["Sgr A* (Schwarzes Loch)","Stern S12",2452,"AE",58.9,"a",0.888],["Sgr A* (Schwarzes Loch)","Stern S8",3321,"AE",92.9,"a",0.803],
-  ["Sgr A* (Schwarzes Loch)","Stern S1",4879,"AE",166.0,"a",0.556]
+  ["Sgr A* (Schwarzes Loch)","Stern S55",896.9,"AE",12.80,"a",0.7209],["Sgr A* (Schwarzes Loch)","Stern S2",1044.2,"AE",16.00,"a",0.8839],
+  ["Sgr A* (Schwarzes Loch)","Stern S38",1178.1,"AE",19.2,"a",0.8201],["Sgr A* (Schwarzes Loch)","Stern S13",2197.3,"AE",49.0,"a",0.4250],
+  ["Sgr A* (Schwarzes Loch)","Stern S12",2485.2,"AE",58.9,"a",0.8883],["Sgr A* (Schwarzes Loch)","Stern S8",3367.1,"AE",92.9,"a",0.8031],
+  ["Sgr A* (Schwarzes Loch)","Stern S1",4950.4,"AE",166.0,"a",0.556]
 ].map(([fam, name, a, au, T, tu, e], id) => {
   const am = a * UNIT[au], Ts = T * UNIT[tu];
   return { id, fam, name, a, au, T, tu, e, a3: am ** 3, t2: Ts ** 2, M: 4 * Math.PI ** 2 * am ** 3 / (G * Ts ** 2) };
